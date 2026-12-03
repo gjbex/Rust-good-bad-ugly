@@ -9,5 +9,8 @@ _site*/
 __pycache__/
 *.py[cod]
 
+# CodeGraph directory
+.codegraph/
+
 # Generated GitHub Pages sub-sites are intentionally committed when the
 # workflow updates them.
