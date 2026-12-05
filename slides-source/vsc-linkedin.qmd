@@ -1,0 +1,6 @@
+## VSC on LinkedIn {#vsc-linkedin .center visibility="uncounted"}
+
+<!-- Artwork from slide 3 of the shared VSC training PowerPoint template. -->
+<a href="https://www.linkedin.com/company/vschpc" target="_blank" rel="noopener" data-preview-link="false">
+  <img src="assets/vsc-linkedin.jpg" alt="Stay connected to VSC on LinkedIn. Scan the QR code or open this link.">
+</a>

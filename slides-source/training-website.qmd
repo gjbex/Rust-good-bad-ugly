@@ -1,0 +1,7 @@
+## Training website {#training-website .center visibility="uncounted"}
+
+<a href="https://gjbex.github.io/Rust-good-bad-ugly/" target="_blank" rel="noopener" data-preview-link="false">
+  <img src="assets/training-website-qr.png" alt="QR code for the Rust training website. Scan the code or open this link.">
+</a>
+
+[https://is.gd/vscrust](https://is.gd/vscrust){target="_blank" rel="noopener" data-preview-link="false"}

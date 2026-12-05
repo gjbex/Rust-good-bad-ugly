@@ -1,10 +1,18 @@
 ---
-title: "Rust, the good, the bad, and the ugly"
-author: "Geert Jan Bex"
+title: "Rust,<br> the good, the bad, and the ugly"
+author:
+  - name: Geert Jan Bex
+    email: geertjan.bex@uhasselt.be
+resources:
+  - assets/vsc-logo.png
+  - assets/vsc-linkedin.jpg
+  - assets/training-website-qr.png
 format:
   revealjs:
     theme: simple
     css: styles.css
+    template-partials:
+      - title-slide.html
     slide-number: true
     chalkboard: true
     preview-links: auto
@@ -13,6 +21,10 @@ execute:
   echo: true
   eval: false
 ---
+
+{{< include vsc-linkedin.qmd >}}
+
+{{< include training-website.qmd >}}
 
 {{< include motivation.qmd >}}
 
