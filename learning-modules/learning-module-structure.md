@@ -54,7 +54,7 @@ Topics:
 - Integer division and remainder.
 - Floating-point functions and constants.
 - Complex numbers through `num-complex`.
-- Physical quantities through `uom`.
+- Unit conversion and compile-time dimensional checks through `uom`.
 - Differences from C and C++ numeric promotion rules.
 
 Goal:

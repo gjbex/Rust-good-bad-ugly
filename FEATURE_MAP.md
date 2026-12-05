@@ -55,6 +55,7 @@ several places when they combine multiple ideas.
 | Complex arithmetic and norms | `source-code/complex-numbers/src/main.rs` |
 | Physical quantities with `uom` | `source-code/units/src/main.rs` |
 | Boundary conversion between `f64` and typed quantities | `source-code/units/src/main.rs` |
+| Compile-time dimensional checks with `uom` | `source-code/units/README.md`, `source-code/units/src/main.rs` |
 
 ## Functions, Control Flow, And Patterns
 
@@ -296,7 +297,7 @@ several places when they combine multiple ideas.
 | Feature | Where to look |
 |---|---|
 | Scalar numerical function sampled over an interval | `source-code/numerical-function/src/main.rs` |
-| Unit-aware ODE-style parameters | `source-code/units/src/main.rs` |
+| Constant-velocity position update with typed units | `source-code/units/src/main.rs` |
 | Numerical quadrature with multiple algorithms | `source-code/enum-match/`, `source-code/user-defined-trait/` |
 | Numerical reference tests | `source-code/enum-match/src/simpson.rs`, `source-code/enum-match/src/gauss.rs`, `source-code/user-defined-trait/src/simpson.rs`, `source-code/user-defined-trait/src/gauss.rs` |
 | Julia set as an end-to-end numerical example | `source-code/julia-set/` |

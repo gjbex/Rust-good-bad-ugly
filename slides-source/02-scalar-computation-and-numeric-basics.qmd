@@ -27,7 +27,7 @@ differences between them.
 - Choose Euclidean division when a non-negative remainder matters
 - Convert integer values to floating-point values explicitly
 - Use `num-complex` for complex arithmetic
-- Use `uom` for typed physical quantities at boundaries
+- Use `uom` to convert units and catch dimensional mistakes
 
 ::: notes
 These learning goals come from the module text, but they are phrased as working
@@ -359,60 +359,56 @@ This is a compact exercise. Keep the focus on using an external numeric type,
 not on complex analysis.
 :::
 
-## Quantities With Units
+## A Millisecond Input
+
+- A lab stage starts at **1 m** and moves at **2 m/s** for **250 ms**
+- Where should it end up?
 
 ```rust
-use uom::si::f64::{Length, Time};
-
-struct SimulationParameters {
-    x0: Length,
-    t0: Time,
-    delta_t: Time,
-}
+let position = 1.0_f64 + 2.0 * 250.0;
 ```
 
-- Plain `f64` values do not carry physical meaning
-- `uom` gives quantities distinct types
-- Keep units explicit at input and configuration boundaries
-
 ::: notes
-Connect this to ODE and simulation setup: `t0`, `delta_t`, and `x0` are all
-numbers, but they are not interchangeable quantities.
+Ask for the expected position before revealing the program output. The stage
+travels half a meter in a quarter of a second. The plain `f64` expression
+compiles and produces 501 because it uses 250 as a count of seconds.
 :::
 
-## Boundary Conversion
+## Velocity Times Time Gives Length
 
 ```rust
-Self {
-    x0: Length::new::<uom::si::length::meter>(args.x0),
-    t0: Time::new::<uom::si::time::second>(args.t0),
-    delta_t: Time::new::<uom::si::time::second>(args.delta_t),
-}
+let x0 = Length::new::<meter>(args.x0_m);
+let velocity = Velocity::new::<meter_per_second>(args.velocity_m_per_s);
+let dt = Time::new::<millisecond>(args.elapsed_ms);
+let displacement: Length = velocity * dt;
+let position = x0 + displacement;
 ```
 
-- `clap` parses ordinary numeric values
-- Conversion happens once near the boundary
-- The solver can receive typed quantities
+- Attach units when reading the inputs
+- Keep quantities typed through the arithmetic
 
 ::: notes
-Emphasize that the command-line interface stays simple: values are documented
-as seconds and meters, then converted into typed quantities.
+Point out how `uom` converts the input in milliseconds. Use `get::<meter>()`
+when printing the result.
 :::
 
-## Terminal: Unit-Aware Parameters
+## Terminal: Catch A Dimensional Error
 
 ```{.bash}
 cd source-code/units
-cargo run -- --x0 1.0 --t0 0.0 --delta-t 0.25
+cargo run
 ```
 
-- Inspect the printed `SimulationParameters`
-- Locate `Length::new::<meter>`
-- Locate `Time::new::<second>`
+- Compare **501.00 m** with **1.50 m**
+- Change `velocity * dt` to `velocity / dt`
+- Run `cargo check`, then restore the multiplication
 
 ::: notes
-Open `source-code/units/src/main.rs` after running the command. Point out that
-the example converts back to canonical `f64` values before the simple loop.
+Make the edit in `source-code/units/src/main.rs`. Point to the assignment in
+the mismatched-types diagnostic. Velocity divided by time has the dimensions
+of acceleration, while `displacement` requires a length. Ask what happens if
+the input constructor labels 250 ms as 250 s. The resulting `Time` is valid
+and gives 501 m, so the input unit must come from the input specification.
 :::
 
 ## Hands-On Sequence
@@ -423,7 +419,7 @@ the example converts back to canonical `f64` values before the simple loop.
 4. Predict `/`, `%`, `div_euclid`, and `rem_euclid`
 5. Remove one `as f64` conversion and run `cargo check`
 6. Add `z1 - z2` to the complex-number example
-7. Run `source-code/units` and change `--delta-t`
+7. Predict both `units` results for `--elapsed-ms 500`, then run it
 
 ::: notes
 Use this as a lab checkpoint or as a summary of the practical work in the

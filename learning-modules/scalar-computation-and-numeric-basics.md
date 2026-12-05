@@ -25,7 +25,7 @@ After completing this module, participants should be able to:
 - Convert integer values to floating-point values explicitly.
 - Understand why Rust avoids implicit double promotion.
 - Use `num-complex` for complex arithmetic.
-- Use `uom` to make physical units explicit at program boundaries.
+- Use `uom` to convert input units and catch dimensional mistakes in calculations.
 
 ## Prerequisites
 
@@ -316,50 +316,48 @@ This example reinforces two earlier points:
 
 ## Quantities With Physical Units
 
-Plain `f64` values are convenient for numerical kernels, but they do not say
-what a value means. A solver that accepts `t0`, `delta_t`, and `x0` may use
-`f64` for all three values even though two are times and one is a position.
-
-The `units` example uses the `uom` crate to make those meanings explicit:
+The example in `source-code/units` updates the position of a lab stage from
+`x0 + velocity * dt`, where `x0` is the starting position, `velocity` is the
+constant velocity, and `dt` is the elapsed time. The stage starts at 1 m and
+moves at 2 m/s for 250 ms. How far does it move, and what happens if the code
+uses the number 250 as though it were in seconds?
 
 ```bash
 cd source-code/units
-cargo run -- --x0 1.0 --t0 0.0 --delta-t 0.25
+cargo run
 ```
 
-The command-line parser still accepts ordinary numeric values. The conversion
-from raw input to typed quantities happens once, near the program boundary:
+```text
+Missing ms-to-s conversion: 501.00 m
+Typed quantities: 1.50 m
+```
+
+With plain `f64` inputs, `1.0 + 2.0 * 250.0` compiles and gives 501.0. The
+velocity is in meters per second, so the scalar calculation needs 0.25 s. In
+the second calculation, the program constructs a `Time` from milliseconds and
+`uom` handles the conversion to seconds. The quantities stay typed through the
+calculation, and the program requests a scalar in meters for output.
 
 ```rust
-impl From<Args> for SimulationParameters {
-    fn from(args: Args) -> Self {
-        Self {
-            x0: Length::new::<uom::si::length::meter>(args.x0),
-            t0: Time::new::<uom::si::time::second>(args.t0),
-            delta_t: Time::new::<uom::si::time::second>(args.delta_t),
-        }
-    }
-}
+let x0 = Length::new::<meter>(args.x0_m);
+let velocity = Velocity::new::<meter_per_second>(args.velocity_m_per_s);
+let dt = Time::new::<millisecond>(args.elapsed_ms);
+let displacement: Length = velocity * dt;
+let position = x0 + displacement;
+println!("Typed quantities: {:.2} m", position.get::<meter>());
 ```
 
-This gives the rest of the program a more meaningful type than plain `f64`.
-When a tight numerical loop needs scalar values in canonical units, the example
-converts back explicitly:
+### See The Compiler Reject A Mistake
 
-```rust
-let t0 = t0.get::<uom::si::time::second>();
-let delta_t = delta_t.get::<uom::si::time::second>();
-let x0 = x0.get::<uom::si::length::meter>();
-```
+In `source-code/units/src/main.rs`, change `velocity * dt` to `velocity / dt`
+and run `cargo check`. Dividing velocity by time produces an acceleration
+in meters per second squared. The compiler reports a type mismatch where the
+code expects a `Length`. Restore the multiplication and run `cargo check`
+again.
 
-The important pattern is not that every inner-loop variable must be wrapped in
-a unit type. The useful boundary is often:
-
-- parse simple command-line values;
-- convert them into domain-specific quantities;
-- pass typed quantities through the configuration or solver interface;
-- convert to canonical scalar values where the numerical kernel benefits from
-  plain arithmetic.
+The choice of input unit still matters. If you label the input `250` as seconds
+with `Time::new::<second>(250.0)`, the dimensions remain valid and the position
+comes out as 501 m. The unit must come from the input specification.
 
 ## Suggested Hands-On Work
 
@@ -394,13 +392,17 @@ Use this sequence as a practical lab.
 
 9. Run `source-code/complex-numbers` and add a calculation of `z1 - z2`.
 
-10. Run `source-code/units` and change the time step:
+10. In `source-code/units`, predict both positions when the elapsed time
+    doubles. Then run the program:
 
     ```bash
-    cargo run -- --x0 1.0 --t0 0.0 --delta-t 0.5
+    cargo run -- --elapsed-ms 500
     ```
 
-    Inspect where the input values become `Length` and `Time`.
+    The scalar calculation prints 1001.00 m, and the typed calculation prints
+    2.00 m. The stage travels 1 m in 0.5 s, and its starting position adds
+    another meter. Explain where the scalar calculation needs to convert
+    milliseconds to seconds.
 
 ## Discussion Points
 
@@ -412,8 +414,8 @@ This module is a good place to emphasize:
 - Floating-point constants and mathematical functions are type-specific.
 - Scientific code often needs external crates for domain-specific types such
   as complex numbers or physical quantities.
-- Unit-aware quantities are useful at program boundaries, while inner numerical
-  loops may still use canonical scalar values.
+- Convert units at input and output boundaries and keep quantities typed where
+  dimensional checks help catch mistakes.
 - The compiler is a useful guide when a numeric expression has an ambiguous or
   inconsistent type.
 
