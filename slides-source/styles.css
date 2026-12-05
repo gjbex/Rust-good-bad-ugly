@@ -7,3 +7,105 @@
 .reveal .slides section > h2:first-child + * {
   margin-top: 0;
 }
+
+.reveal .slides #title-slide {
+  box-sizing: border-box;
+  height: 100%;
+  padding: 0;
+  color: #000;
+  font-family: Calibri, Carlito, Arial, sans-serif;
+  text-align: center;
+}
+
+.reveal .slides #title-slide .vsc-title-logo {
+  position: absolute;
+  top: 7.5%;
+  left: 2.1%;
+  width: 32.4%;
+  height: auto;
+  margin: 0;
+}
+
+.reveal .slides #title-slide .vsc-title-heading {
+  position: absolute;
+  inset: 30% 8% auto;
+}
+
+.reveal .slides #title-slide h1.title {
+  margin: 0;
+  color: inherit;
+  font-family: "Calibri Light", Calibri, Carlito, Arial, sans-serif;
+  font-size: 64px;
+  font-weight: 300;
+  line-height: 1.05;
+  text-transform: none;
+}
+
+.reveal .slides #title-slide .vsc-title-author {
+  margin: 0.6em 0 0;
+  font-size: 24px;
+}
+
+.reveal .slides #title-slide .vsc-title-license {
+  position: absolute;
+  right: 7%;
+  bottom: 3%;
+  left: 31%;
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.25;
+  text-align: left;
+}
+
+.reveal .slides #title-slide a {
+  color: #0563c1;
+  text-decoration: underline;
+}
+
+.reveal .slides #vsc-linkedin > h2 {
+  position: absolute;
+  clip-path: inset(50%);
+}
+
+.reveal .slides #vsc-linkedin a,
+.reveal .slides #vsc-linkedin img {
+  display: block;
+}
+
+.reveal .slides #vsc-linkedin img {
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  margin: 0;
+}
+
+.reveal:has(#vsc-linkedin.present) .slide-number {
+  visibility: hidden;
+}
+
+.reveal .slides #training-website {
+  text-align: center;
+}
+
+.reveal .slides #training-website > h2 {
+  position: absolute;
+  clip-path: inset(50%);
+}
+
+.reveal .slides #training-website img {
+  display: block;
+  width: 390px;
+  height: auto;
+  margin: 0 auto;
+}
+
+.reveal .slides #training-website a {
+  color: #0563c1;
+  font-family: Calibri, Carlito, Arial, sans-serif;
+  font-size: 52px;
+  text-decoration: underline;
+}
+
+.reveal:has(#training-website.present) .slide-number {
+  visibility: hidden;
+}

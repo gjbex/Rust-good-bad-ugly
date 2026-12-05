@@ -15,7 +15,7 @@ After completing this module, participants should be able to:
 
 - Explain the role of `cargo` in a Rust project.
 - Recognize the purpose of `Cargo.toml`, `Cargo.lock`, and `src/main.rs`.
-- Build and run a Rust binary project.
+- Build and run a Rust binary project and choose a profile for development or timing.
 - Read compiler diagnostics well enough to fix simple mistakes.
 - Add a crate dependency and use it from the program.
 - Distinguish between a minimal Rust program and a small command-line tool.
@@ -129,6 +129,59 @@ cargo run
 
 `cargo check` is often the fastest command while developing because it checks
 whether the code compiles without producing a final executable.
+
+## Debug And Release Builds
+
+A Cargo *profile* controls compiler settings such as optimization and debug
+information. By default, `cargo build` and `cargo run` use the `dev` profile,
+often called a debug build. Cargo puts the executable in `target/debug/` by
+default. The profile includes debug information and disables optimizations,
+which helps with debugging and keeps the edit-build-run cycle short.
+
+Use `cargo build --release` to produce an optimized executable in
+`target/release/`, or `cargo run --release` to build and run it in one step.
+Release builds can take longer to compile. They can make numerical loops much
+faster, so use the release profile when measuring runtime. Profiles also differ
+in their default checks. For example, runtime integer addition panics on
+overflow in `dev` and wraps on overflow in `release`. See the
+[Cargo Book's profile reference](https://doc.rust-lang.org/cargo/reference/profiles.html)
+for the defaults and how to configure them.
+
+### Terminal Demo: Time The Same Simulation
+
+The serial heat-diffusion example in `source-code/heat-diffusion/naive` repeatedly
+updates temperatures on a grid. In Bash, start at the repository root and build
+it twice. Then use `time` on the two executables with the same arguments so the
+elapsed time excludes compilation.
+
+```bash
+cd source-code/heat-diffusion/naive
+cargo build
+cargo build --release
+time ./target/debug/heat-diffusion --grid-size 100 --steps 500
+time ./target/release/heat-diffusion --grid-size 100 --steps 500
+```
+
+Each run reports the number of steps taken. Check that both report 500 steps
+before comparing their `real` times. For example, one run on a WSL laptop
+with an Intel Core i7-11800H and Rust 1.100.0 produced these lines:
+
+```text
+Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.65s
+Finished `release` profile [optimized] target(s) in 6.18s
+Simulation completed in 500 steps.
+real    0m2.166s
+Simulation completed in 500 steps.
+real    0m0.009s
+```
+
+The `Finished` lines report build times, which depend on the machine and build
+cache. The `real` lines report how long the executables took to run, which
+depends on the machine and workload. Module 14 explains the
+[heat-diffusion example](multidimensional-arrays-and-stencil-computation.md).
+
+For fresh build timings and repeated runtime measurements with `hyperfine`, run
+`source-code/heat-diffusion/benchmark_build_profiles.sh` from the repository root.
 
 ## Reading Compiler Diagnostics
 

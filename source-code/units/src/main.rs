@@ -1,56 +1,35 @@
 use clap::Parser;
-use uom::si::f64::{Length, Time};
+use uom::si::f64::{Length, Time, Velocity};
+use uom::si::length::meter;
+use uom::si::time::millisecond;
+use uom::si::velocity::meter_per_second;
 
 #[derive(Parser)]
 struct Args {
-    #[arg(short, long)]
-    x0: f64,
+    /// Starting position in meters.
+    #[arg(long, default_value_t = 1.0, allow_negative_numbers = true)]
+    x0_m: f64,
 
-    #[arg(short, long)]
-    t0: f64,
+    /// Constant velocity in meters per second.
+    #[arg(long, default_value_t = 2.0, allow_negative_numbers = true)]
+    velocity_m_per_s: f64,
 
-    #[arg(short, long)]
-    delta_t: f64,
-}
-
-#[derive(Debug)]
-struct SimulationParameters {
-    x0: Length,
-    t0: Time,
-    delta_t: Time,
-}
-
-impl From<Args> for SimulationParameters {
-    fn from(args: Args) -> Self {
-        Self {
-            x0: Length::new::<uom::si::length::meter>(args.x0),
-            t0: Time::new::<uom::si::time::second>(args.t0),
-            delta_t: Time::new::<uom::si::time::second>(args.delta_t),
-        }
-    }
-}
-
-fn simulate(t0: Time, delta_t: Time, x0: Length) -> Vec<(f64, f64)> {
-    let t0 = t0.get::<uom::si::time::second>();
-    let delta_t = delta_t.get::<uom::si::time::second>();
-    let x0 = x0.get::<uom::si::length::meter>();
-
-    let mut results = Vec::new();
-    for i in 0..10 {
-        let t = t0 + delta_t * i as f64;
-        let x = x0 + t * 2.0; // Example: x = x0 + 2*t
-        results.push((t, x));
-    }
-    results
+    /// Elapsed time in milliseconds.
+    #[arg(long, default_value_t = 250.0)]
+    elapsed_ms: f64,
 }
 
 fn main() {
     let args = Args::parse();
-    let sim_params = SimulationParameters::from(args);
-    println!("Parameters: {:?}", sim_params);
-    let results = simulate(sim_params.t0, sim_params.delta_t, sim_params.x0);
-    println!("Time (s), Position (m)");
-    for (t, x) in results {
-        println!("{t:.2}, {x:.2}");
-    }
+
+    // Deliberate bug for the demo: this formula expects elapsed time in seconds.
+    let bad_position = args.x0_m + args.velocity_m_per_s * args.elapsed_ms;
+    println!("Missing ms-to-s conversion: {bad_position:.2} m");
+
+    let x0 = Length::new::<meter>(args.x0_m);
+    let velocity = Velocity::new::<meter_per_second>(args.velocity_m_per_s);
+    let dt = Time::new::<millisecond>(args.elapsed_ms);
+    let displacement: Length = velocity * dt;
+    let position = x0 + displacement;
+    println!("Typed quantities: {:.2} m", position.get::<meter>());
 }

@@ -1,3 +1,4 @@
 #!/usr/bin/env bash
 
-quarto preview rust-good-bad-ugly.qmd --render revealjs
+# Open the URL Quarto prints to preview the slides.
+exec quarto preview rust-good-bad-ugly.qmd --render revealjs --no-browser

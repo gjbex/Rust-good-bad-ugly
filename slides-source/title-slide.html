@@ -1,0 +1,14 @@
+<section id="$idprefix$title-slide"$for(title-slide-attributes/pairs)$ $it.key$="$it.value$"$endfor$ class="quarto-title-block">
+  <!-- VSC logo from the Julia training PowerPoint cover. -->
+  <img class="vsc-title-logo" src="assets/vsc-logo.png" alt="VSC logo, Vlaanderen is supercomputing">
+  <div class="vsc-title-heading">
+    <h1 class="title">$title$</h1>
+$for(by-author)$
+    <p class="vsc-title-author">$by-author.name.literal$$if(by-author.email)$ (<a href="mailto:$by-author.email$">$by-author.email$</a>)$endif$</p>
+$endfor$
+  </div>
+  <p class="vsc-title-license">
+    <strong>Training material license</strong><br>
+    <a rel="license" href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0 International (CC BY 4.0)</a>
+  </p>
+</section>

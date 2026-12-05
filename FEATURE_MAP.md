@@ -16,6 +16,7 @@ several places when they combine multiple ideas.
 | Multiple binaries in one package | `source-code/hashmap-hashset/src/generate-data.rs`, `source-code/hashmap-hashset/src/count-nucleotides.rs`, `source-code/hashmap-hashset/src/read-errors.rs` |
 | Shared package code in `lib.rs` | `source-code/smart-pointers/src/lib.rs`, `source-code/hashmap-hashset/src/lib.rs`, `source-code/hdf5-snapshot/src/lib.rs`, `source-code/polars-data-analysis/src/lib.rs`, `source-code/fftw-ffi/src/lib.rs`, `source-code/cpp-interpolation-ffi/src/lib.rs` |
 | Compiling included C++ sources from `build.rs` | `source-code/cpp-interpolation-ffi/build.rs` |
+| Comparing debug and release builds of the same program | [Module 1 terminal demo](learning-modules/getting-started-with-rust-projects.md#terminal-demo-time-the-same-simulation), `source-code/heat-diffusion/benchmark_build_profiles.sh` |
 | Release builds and benchmarking context | `source-code/julia-set/benchmark.sh` |
 | Unit tests protecting a numerical refactoring | `source-code/heat-diffusion/naive/src/heat_diffusion.rs`, `source-code/heat-diffusion/ndarray-features/src/heat_diffusion.rs`, `source-code/heat-diffusion/configurable/src/heat_diffusion.rs` |
 | Tolerance-based numerical reconstruction test | `source-code/svd/src/main.rs` |
@@ -54,6 +55,7 @@ several places when they combine multiple ideas.
 | Complex arithmetic and norms | `source-code/complex-numbers/src/main.rs` |
 | Physical quantities with `uom` | `source-code/units/src/main.rs` |
 | Boundary conversion between `f64` and typed quantities | `source-code/units/src/main.rs` |
+| Compile-time dimensional checks with `uom` | `source-code/units/README.md`, `source-code/units/src/main.rs` |
 
 ## Functions, Control Flow, And Patterns
 
@@ -295,7 +297,7 @@ several places when they combine multiple ideas.
 | Feature | Where to look |
 |---|---|
 | Scalar numerical function sampled over an interval | `source-code/numerical-function/src/main.rs` |
-| Unit-aware ODE-style parameters | `source-code/units/src/main.rs` |
+| Constant-velocity position update with typed units | `source-code/units/src/main.rs` |
 | Numerical quadrature with multiple algorithms | `source-code/enum-match/`, `source-code/user-defined-trait/` |
 | Numerical reference tests | `source-code/enum-match/src/simpson.rs`, `source-code/enum-match/src/gauss.rs`, `source-code/user-defined-trait/src/simpson.rs`, `source-code/user-defined-trait/src/gauss.rs` |
 | Julia set as an end-to-end numerical example | `source-code/julia-set/` |
