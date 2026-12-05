@@ -32,10 +32,9 @@ try to teach programming from scratch.
 
 ## Working Style
 
-- Short concept checkpoints
-- Terminal work for longer code
-- Small Cargo projects for practice
-- Scientific-computing relevance throughout
+- Concepts explained with Rust source code
+- Instructor-led terminal demonstrations
+- Optional independent exercises after the course
 
 ::: notes
 Mention that many examples are intentionally small. The point is to isolate one
@@ -118,17 +117,18 @@ Switch to the terminal if useful. This slide is the pattern that will repeat
 throughout the course.
 :::
 
-## Shorter Course Path
+## Two-Day Schedule
 
-- Use Modules 1-4 for the Rust core
-- Add Modules 7-8 for practical data and errors
-- Use the Julia set as the main integrated example
-- Leave N-body, heat diffusion, and FFI as follow-up or optional labs
+- **Day 1 morning** · Build, compute, and control flow
+- **Day 1 afternoon** · Ownership, structs, and traits
+- **Day 2 morning** · Processing data reliably
+- **Day 2 afternoon** · Reproducibility and parallel numerical computing
 
 ::: notes
-For a short delivery, do not try to cover every module equally. The numerical
-examples should receive more time than purely syntactic material for this
-audience.
+Each block lasts three hours including a break. The final block ends with the
+serial and Rayon Julia-set comparison. The other Julia-set variants, N-body
+simulation, stencil computation, and native-library interoperability are
+available for independent follow-up.
 :::
 
 ## Habits To Build
@@ -144,7 +144,7 @@ These are the habits that should survive after the course, even if learners do
 not remember every syntax detail.
 :::
 
-## First Hands-On Module
+## First Demonstration
 
 - Open the repository structure
 - Run the smallest Rust example

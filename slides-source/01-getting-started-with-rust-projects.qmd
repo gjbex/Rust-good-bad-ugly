@@ -1,8 +1,7 @@
 # Module 1: Getting Started With Rust Projects
 
 ::: notes
-This starts the hands-on part of the course. Move quickly from slides to the
-terminal.
+Start the live demonstrations by moving from the slides to the terminal.
 :::
 
 ## Module Arc
@@ -27,7 +26,8 @@ not a deep language tour.
 - Move from "hello world" to a small CLI
 
 ::: notes
-These are working skills. Ask learners to keep a terminal open from the start.
+Use the instructor's terminal for the demonstrations. Learners can run the
+examples independently after the course.
 :::
 
 ## Project Anatomy

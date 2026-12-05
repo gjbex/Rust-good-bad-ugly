@@ -11,39 +11,38 @@ for yourself.
 
 ## Learning outcomes
 
-When you complete this training you will
-
-  * know how to create, build, and run small Rust projects;
-  * write scalar numerical expressions with explicit Rust types;
-  * know the main control-flow constructs;
-  * understand the basics of ownership, borrowing, and mutation;
-  * model data with structs and methods;
-  * use traits for reusable abstractions;
-  * process collections, iterators, and structured text data;
-  * handle missing values and recoverable errors with `Option` and `Result`;
-  * organize Rust projects into binaries, libraries, modules, and tests;
-  * use random-number generation in reproducible runs;
-  * use Rayon for data-parallel computations;
-  * wrap an established native scientific library in a safe Rust interface;
-  * relate Rust's ecosystem to scientific-computing workflows.
+* Know how to create, build, and run small Rust projects.
+* Write scalar numerical expressions with explicit Rust types and check physical dimensions with `uom`.
+* Know the main control-flow constructs.
+* Understand the basics of ownership, borrowing, and mutation.
+* Model data with structs and methods.
+* Use traits for reusable abstractions.
+* Process collections, iterators, and structured text data.
+* Handle missing values and recoverable errors with `Option` and `Result`.
+* Organize Rust projects into binaries, libraries, modules, and tests.
+* Reproduce a pseudorandom run by recording its generator and seed.
+* Explain how Rayon parallelizes the Julia-set grid and check its output against the serial version.
+* Compare the runtime of the same Rayon program at different worker counts.
+* Relate Rust's ecosystem to scientific-computing workflows.
 
 
 ## Schedule
 
-Total duration: 4 hours.
+The course runs for **12 hours over two days**, with a three-hour morning
+block and a three-hour afternoon block each day. The 12 hours include breaks
+within the blocks. Lunch falls between the blocks.
 
-  | Subject                                      | Duration |
-  |----------------------------------------------|----------|
-  | introduction and motivation                  | 10 min.  |
-  | project workflow and scalar computation      | 35 min.  |
-  | control flow and program structure           | 25 min.  |
-  | ownership, borrowing, and mutation           | 45 min.  |
-  | coffee break                                 | 10 min.  |
-  | structs, traits, and iterators               | 45 min.  |
-  | error handling, testing, and reproducibility | 30 min.  |
-  | parallelism and integrated examples          | 30 min.  |
-  | Rust ecosystem                               | 20 min.  |
-  | wrap up                                      | 10 min.  |
+| Block | Topics | Duration |
+| --- | --- | --- |
+| Day 1 morning | Build, compute, and control flow. Cargo, debug and release builds, numeric types, and physical units. | 3 hours |
+| Day 1 afternoon | Ownership, structs, and traits. Moves, borrowing, mutation, and modelling data. | 3 hours |
+| Day 2 morning | Processing data reliably. Collections, iterators, recoverable errors, and numerical tests. | 3 hours |
+| Day 2 afternoon | Reproducibility and parallel numerical computing. Seeded randomness, the serial and Rayon Julia-set implementations, and a thread-scaling experiment. | 3 hours |
+
+The instructor explains the concepts, walks through source code, and runs the
+experiments. Exercises are available for optional independent practice after
+the training. See the [detailed program](https://github.com/gjbex/Rust-good-bad-ugly/blob/main/TRAINING_PROGRAM.md)
+for the timings within each block.
 
 
 ## Training materials
@@ -55,6 +54,10 @@ RevealJS presentation.
 
 The source code, slide sources, and learning-module Markdown files are
 available in the [GitHub repository](https://github.com/gjbex/Rust-good-bad-ugly).
+
+The learning modules also cover additional Julia-set variants, the N-body
+simulation, multidimensional arrays and stencils, and native-library
+interoperability for independent follow-up.
 
 
 ## Target audience
@@ -114,18 +117,12 @@ programming course.
 
 ### Software and access requirements
 
-To follow hands-on, you need a computer with a Linux-style terminal and a Rust
-development environment installed. The recommended setup uses `rustup` for the
-Rust toolchain and `cargo` for building and running the examples.
-
-Some examples use Python helper scripts for visualization, and the learning
-module website is built with MkDocs. The repository contains an
-`environment.yml` file for creating the Python environment with `mamba`.
-The later linear-algebra and interoperability examples use system OpenBLAS and
-FFTW development libraries.
-
-See the repository's `SETUP.md` file for installation and verification
-commands.
+The live demonstrations run in the instructor's environment. To run examples
+independently, use a Linux-style terminal and a Rust toolchain installed with
+`rustup`. Some visualizations use Python, the benchmark scripts use `hyperfine`,
+and the follow-up linear-algebra and interoperability examples use OpenBLAS and
+FFTW development libraries. See the [setup instructions](https://github.com/gjbex/Rust-good-bad-ugly/blob/main/SETUP.md)
+for installation and verification commands.
 
 
 ## Level
@@ -134,9 +131,8 @@ commands.
 * Intermediate: 50 %
 * Advanced: 20 %
 
-These percentages describe the level of the Rust and scientific-computing
-topics covered in the training, not the participants' general programming
-background.
+These approximate percentages describe the difficulty of the published
+materials, including the independent follow-up modules.
 
 
 ## Trainer(s)
