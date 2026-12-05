@@ -69,6 +69,12 @@
     </li>
     <li class="toctree-l2"><a class="reference internal" href="#first-example-hello-world">First Example: Hello World</a>
     </li>
+    <li class="toctree-l2"><a class="reference internal" href="#debug-and-release-builds">Debug And Release Builds</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#terminal-demo-time-the-same-simulation">Terminal Demo: Time The Same Simulation</a>
+    </li>
+        </ul>
+    </li>
     <li class="toctree-l2"><a class="reference internal" href="#reading-compiler-diagnostics">Reading Compiler Diagnostics</a>
     </li>
     <li class="toctree-l2"><a class="reference internal" href="#adding-command-line-arguments">Adding Command-Line Arguments</a>
@@ -151,7 +157,7 @@ Cargo, adding a dependency, and making a small change with confidence.</p>
 <ul>
 <li>Explain the role of <code>cargo</code> in a Rust project.</li>
 <li>Recognize the purpose of <code>Cargo.toml</code>, <code>Cargo.lock</code>, and <code>src/main.rs</code>.</li>
-<li>Build and run a Rust binary project.</li>
+<li>Build and run a Rust binary project and choose a profile for development or timing.</li>
 <li>Read compiler diagnostics well enough to fix simple mistakes.</li>
 <li>Add a crate dependency and use it from the program.</li>
 <li>Distinguish between a minimal Rust program and a small command-line tool.</li>
@@ -228,6 +234,45 @@ cargo build
 cargo run</code></pre>
 <p><code>cargo check</code> is often the fastest command while developing because it checks
 whether the code compiles without producing a final executable.</p>
+<h2 id="debug-and-release-builds">Debug And Release Builds<a class="headerlink" href="#debug-and-release-builds" title="Permanent link">&para;</a></h2>
+<p>A Cargo <em>profile</em> controls compiler settings such as optimization and debug
+information. By default, <code>cargo build</code> and <code>cargo run</code> use the <code>dev</code> profile,
+often called a debug build. Cargo puts the executable in <code>target/debug/</code> by
+default. The profile includes debug information and disables optimizations,
+which helps with debugging and keeps the edit-build-run cycle short.</p>
+<p>Use <code>cargo build --release</code> to produce an optimized executable in
+<code>target/release/</code>, or <code>cargo run --release</code> to build and run it in one step.
+Release builds can take longer to compile. They can make numerical loops much
+faster, so use the release profile when measuring runtime. Profiles also differ
+in their default checks. For example, runtime integer addition panics on
+overflow in <code>dev</code> and wraps on overflow in <code>release</code>. See the
+<a href="https://doc.rust-lang.org/cargo/reference/profiles.html">Cargo Book's profile reference</a>
+for the defaults and how to configure them.</p>
+<h3 id="terminal-demo-time-the-same-simulation">Terminal Demo: Time The Same Simulation<a class="headerlink" href="#terminal-demo-time-the-same-simulation" title="Permanent link">&para;</a></h3>
+<p>The serial heat-diffusion example in <a href="https://github.com/gjbex/Rust-good-bad-ugly/tree/main/source-code/heat-diffusion/naive"><code>source-code/heat-diffusion/naive</code></a> repeatedly
+updates temperatures on a grid. In Bash, start at the repository root and build
+it twice. Then use <code>time</code> on the two executables with the same arguments so the
+elapsed time excludes compilation.</p>
+<pre class="highlight"><code class="language-bash">cd source-code/heat-diffusion/naive
+cargo build
+cargo build --release
+time ./target/debug/heat-diffusion --grid-size 100 --steps 500
+time ./target/release/heat-diffusion --grid-size 100 --steps 500</code></pre>
+<p>Each run reports the number of steps taken. Check that both report 500 steps
+before comparing their <code>real</code> times. For example, one run on a WSL laptop
+with an Intel Core i7-11800H and Rust 1.100.0 produced these lines:</p>
+<pre class="highlight"><code class="language-text">Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.65s
+Finished `release` profile [optimized] target(s) in 6.18s
+Simulation completed in 500 steps.
+real    0m2.166s
+Simulation completed in 500 steps.
+real    0m0.009s</code></pre>
+<p>The <code>Finished</code> lines report build times, which depend on the machine and build
+cache. The <code>real</code> lines report how long the executables took to run, which
+depends on the machine and workload. Module 14 explains the
+<a href="../multidimensional-arrays-and-stencil-computation/">heat-diffusion example</a>.</p>
+<p>For fresh build timings and repeated runtime measurements with <code>hyperfine</code>, run
+<a href="https://github.com/gjbex/Rust-good-bad-ugly/blob/main/source-code/heat-diffusion/benchmark_build_profiles.sh"><code>source-code/heat-diffusion/benchmark_build_profiles.sh</code></a> from the repository root.</p>
 <h2 id="reading-compiler-diagnostics">Reading Compiler Diagnostics<a class="headerlink" href="#reading-compiler-diagnostics" title="Permanent link">&para;</a></h2>
 <p>Rust compiler messages are an important part of the development workflow. They
 usually identify:</p>

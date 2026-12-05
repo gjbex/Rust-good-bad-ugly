@@ -84,6 +84,10 @@
     <li class="toctree-l2"><a class="reference internal" href="#complex-numbers">Complex Numbers</a>
     </li>
     <li class="toctree-l2"><a class="reference internal" href="#quantities-with-physical-units">Quantities With Physical Units</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#see-the-compiler-reject-a-mistake">See The Compiler Reject A Mistake</a>
+    </li>
+        </ul>
     </li>
     <li class="toctree-l2"><a class="reference internal" href="#suggested-hands-on-work">Suggested Hands-On Work</a>
     </li>
@@ -167,7 +171,7 @@ ambiguous or accidental computations.</p>
 <li>Convert integer values to floating-point values explicitly.</li>
 <li>Understand why Rust avoids implicit double promotion.</li>
 <li>Use <code>num-complex</code> for complex arithmetic.</li>
-<li>Use <code>uom</code> to make physical units explicit at program boundaries.</li>
+<li>Use <code>uom</code> to convert input units and catch dimensional mistakes in calculations.</li>
 </ul>
 <h2 id="prerequisites">Prerequisites<a class="headerlink" href="#prerequisites" title="Permanent link">&para;</a></h2>
 <p>Participants should already be comfortable with:</p>
@@ -371,38 +375,35 @@ println!("{}", z1.norm());</code></pre>
 <li>External types are brought into scope with <code>use</code>.</li>
 </ul>
 <h2 id="quantities-with-physical-units">Quantities With Physical Units<a class="headerlink" href="#quantities-with-physical-units" title="Permanent link">&para;</a></h2>
-<p>Plain <code>f64</code> values are convenient for numerical kernels, but they do not say
-what a value means. A solver that accepts <code>t0</code>, <code>delta_t</code>, and <code>x0</code> may use
-<code>f64</code> for all three values even though two are times and one is a position.</p>
-<p>The <code>units</code> example uses the <code>uom</code> crate to make those meanings explicit:</p>
+<p>The example in <a href="https://github.com/gjbex/Rust-good-bad-ugly/tree/main/source-code/units"><code>source-code/units</code></a> updates the position of a lab stage from
+<code>x0 + velocity * dt</code>, where <code>x0</code> is the starting position, <code>velocity</code> is the
+constant velocity, and <code>dt</code> is the elapsed time. The stage starts at 1 m and
+moves at 2 m/s for 250 ms. How far does it move, and what happens if the code
+uses the number 250 as though it were in seconds?</p>
 <pre class="highlight"><code class="language-bash">cd source-code/units
-cargo run -- --x0 1.0 --t0 0.0 --delta-t 0.25</code></pre>
-<p>The command-line parser still accepts ordinary numeric values. The conversion
-from raw input to typed quantities happens once, near the program boundary:</p>
-<pre class="highlight"><code class="language-rust">impl From&lt;Args&gt; for SimulationParameters {
-    fn from(args: Args) -&gt; Self {
-        Self {
-            x0: Length::new::&lt;uom::si::length::meter&gt;(args.x0),
-            t0: Time::new::&lt;uom::si::time::second&gt;(args.t0),
-            delta_t: Time::new::&lt;uom::si::time::second&gt;(args.delta_t),
-        }
-    }
-}</code></pre>
-<p>This gives the rest of the program a more meaningful type than plain <code>f64</code>.
-When a tight numerical loop needs scalar values in canonical units, the example
-converts back explicitly:</p>
-<pre class="highlight"><code class="language-rust">let t0 = t0.get::&lt;uom::si::time::second&gt;();
-let delta_t = delta_t.get::&lt;uom::si::time::second&gt;();
-let x0 = x0.get::&lt;uom::si::length::meter&gt;();</code></pre>
-<p>The important pattern is not that every inner-loop variable must be wrapped in
-a unit type. The useful boundary is often:</p>
-<ul>
-<li>parse simple command-line values;</li>
-<li>convert them into domain-specific quantities;</li>
-<li>pass typed quantities through the configuration or solver interface;</li>
-<li>convert to canonical scalar values where the numerical kernel benefits from
-  plain arithmetic.</li>
-</ul>
+cargo run</code></pre>
+<pre class="highlight"><code class="language-text">Missing ms-to-s conversion: 501.00 m
+Typed quantities: 1.50 m</code></pre>
+<p>With plain <code>f64</code> inputs, <code>1.0 + 2.0 * 250.0</code> compiles and gives 501.0. The
+velocity is in meters per second, so the scalar calculation needs 0.25 s. In
+the second calculation, the program constructs a <code>Time</code> from milliseconds and
+<code>uom</code> handles the conversion to seconds. The quantities stay typed through the
+calculation, and the program requests a scalar in meters for output.</p>
+<pre class="highlight"><code class="language-rust">let x0 = Length::new::&lt;meter&gt;(args.x0_m);
+let velocity = Velocity::new::&lt;meter_per_second&gt;(args.velocity_m_per_s);
+let dt = Time::new::&lt;millisecond&gt;(args.elapsed_ms);
+let displacement: Length = velocity * dt;
+let position = x0 + displacement;
+println!("Typed quantities: {:.2} m", position.get::&lt;meter&gt;());</code></pre>
+<h3 id="see-the-compiler-reject-a-mistake">See The Compiler Reject A Mistake<a class="headerlink" href="#see-the-compiler-reject-a-mistake" title="Permanent link">&para;</a></h3>
+<p>In <a href="https://github.com/gjbex/Rust-good-bad-ugly/blob/main/source-code/units/src/main.rs"><code>source-code/units/src/main.rs</code></a>, change <code>velocity * dt</code> to <code>velocity / dt</code>
+and run <code>cargo check</code>. Dividing velocity by time produces an acceleration
+in meters per second squared. The compiler reports a type mismatch where the
+code expects a <code>Length</code>. Restore the multiplication and run <code>cargo check</code>
+again.</p>
+<p>The choice of input unit still matters. If you label the input <code>250</code> as seconds
+with <code>Time::new::&lt;second&gt;(250.0)</code>, the dimensions remain valid and the position
+comes out as 501 m. The unit must come from the input specification.</p>
 <h2 id="suggested-hands-on-work">Suggested Hands-On Work<a class="headerlink" href="#suggested-hands-on-work" title="Permanent link">&para;</a></h2>
 <p>Use this sequence as a practical lab.</p>
 <ol>
@@ -442,9 +443,13 @@ a unit type. The useful boundary is often:</p>
 <p>Run <a href="https://github.com/gjbex/Rust-good-bad-ugly/tree/main/source-code/complex-numbers"><code>source-code/complex-numbers</code></a> and add a calculation of <code>z1 - z2</code>.</p>
 </li>
 <li>
-<p>Run <a href="https://github.com/gjbex/Rust-good-bad-ugly/tree/main/source-code/units"><code>source-code/units</code></a> and change the time step:</p>
-<pre class="highlight"><code class="language-bash">cargo run -- --x0 1.0 --t0 0.0 --delta-t 0.5</code></pre>
-<p>Inspect where the input values become <code>Length</code> and <code>Time</code>.</p>
+<p>In <a href="https://github.com/gjbex/Rust-good-bad-ugly/tree/main/source-code/units"><code>source-code/units</code></a>, predict both positions when the elapsed time
+    doubles. Then run the program:</p>
+<pre class="highlight"><code class="language-bash">cargo run -- --elapsed-ms 500</code></pre>
+<p>The scalar calculation prints 1001.00 m, and the typed calculation prints
+2.00 m. The stage travels 1 m in 0.5 s, and its starting position adds
+another meter. Explain where the scalar calculation needs to convert
+milliseconds to seconds.</p>
 </li>
 </ol>
 <h2 id="discussion-points">Discussion Points<a class="headerlink" href="#discussion-points" title="Permanent link">&para;</a></h2>
@@ -456,8 +461,8 @@ a unit type. The useful boundary is often:</p>
 <li>Floating-point constants and mathematical functions are type-specific.</li>
 <li>Scientific code often needs external crates for domain-specific types such
   as complex numbers or physical quantities.</li>
-<li>Unit-aware quantities are useful at program boundaries, while inner numerical
-  loops may still use canonical scalar values.</li>
+<li>Convert units at input and output boundaries and keep quantities typed where
+  dimensional checks help catch mistakes.</li>
 <li>The compiler is a useful guide when a numeric expression has an ambiguous or
   inconsistent type.</li>
 </ul>
