@@ -270,10 +270,10 @@ It also computes the center of mass:
 pub fn center_of_mass(&self) -> (f64, f64, f64)
 ```
 
-These diagnostics are not just output decoration. They help evaluate whether
-the simulation behaves plausibly. For example, total energy should usually vary
-less when the time step is smaller, although the softened model, random initial
-conditions, and finite precision all affect the details.
+These diagnostics help evaluate whether the simulation behaves plausibly. A
+smaller time step can reduce deviations from the initial total energy. Compare
+the runs over the same simulated interval and with the same initial conditions
+to isolate the effect of the time step.
 
 ## CSV Output
 
@@ -396,22 +396,57 @@ Use this sequence as a practical lab.
     cargo run
     ```
 
-2. Save evolution diagnostics:
+2. Save evolution diagnostics for the coarser time step, with an explicit seed:
 
     ```bash
-    cargo run -- --steps 200 --save-evolution evolution.csv
+    cargo run -- --seed 1234 --delta-time 0.001 --steps 200 --save-evolution evolution-coarse.csv
     ```
 
 3. Visualize the diagnostics:
 
     ```bash
-    ../visualize-evolution.py evolution.csv
+    ../visualize-evolution.py evolution-coarse.csv
     ```
 
-4. Run the same command with a smaller `--delta-time` and compare total-energy
-   variation.
+4. Predict how halving the time step will affect the maximum deviation from the
+   initial total energy. Then run the simulation with half the time step and
+   twice as many steps. Keep the seed, particle count, and softening fixed.
 
-5. Change the seed and compare the energy evolution.
+    ```bash
+    cargo run -- --seed 1234 --delta-time 0.0005 --steps 400 --save-evolution evolution-fine.csv
+    ```
+
+    Both runs end at `t = 0.2`, where `t` is simulated time in the model's
+    units. At step `n`, `t = n × dt`, where `dt` is the time step. The plot
+    uses step number, so coarse step `n` matches fine step `2n`. Compare
+    the maximum of `|E(t) − E(0)|` over those matched times, where `E(t)` is
+    total energy at time `t` and `E(0)` is the initial total energy.
+
+    ```bash
+    python3 - <<'PY'
+    import csv
+
+    def energy_by_step(filename):
+        with open(filename, newline="", encoding="utf-8") as file:
+            return {
+                int(row["step"]): float(row["total_energy"])
+                for row in csv.DictReader(file)
+            }
+
+    coarse = energy_by_step("evolution-coarse.csv")
+    fine = energy_by_step("evolution-fine.csv")
+    for label, energy, stride in [("coarse", coarse, 1), ("fine", fine, 2)]:
+        max_deviation = max(abs(energy[stride * step] - energy[0]) for step in coarse)
+        print(f"{label}: maximum absolute energy deviation = {max_deviation:.6g}")
+    PY
+    ```
+
+    Check whether the finer run has a smaller maximum deviation. Energy is
+    one diagnostic of the integration, so use it as evidence about energy
+    conservation over this interval.
+
+5. Repeat both runs with the same new seed. Does the finer time step still
+   give a smaller maximum deviation?
 
 6. Save particle states and create an animation:
 

@@ -390,25 +390,30 @@ The animation script uses pandas and Plotly.
 
 ## Parameter Experiments
 
-- Reduce `--delta-time`
+- Halve `--delta-time` and double `--steps`
+- Compare total energy at matched simulated times
 - Change `--seed`
 - Change `--softening`
 - Change `--num-particles`
 - Compare diagnostics and animations
 
 ::: notes
-Encourage changing one parameter at a time.
+Keep the seed, particle count, and softening fixed for the time-step
+comparison. Use 200 steps at 0.001 and 400 steps at 0.0005. The plots use step
+numbers, so compare each coarse step with the fine step at twice its index.
+The learning module provides the commands and the CSV comparison.
 :::
 
 ## Interpreting Energy
 
-- Total energy should usually vary less with smaller time steps
+- Compare the largest deviation from initial total energy over the same interval
 - Softening changes the modeled interaction
 - Random initialization affects close encounters
 - Finite precision affects long runs
 
 ::: notes
-Keep this qualitative. The module is not a full numerical integration course.
+Ask participants to predict whether the finer run will show a smaller maximum
+deviation, then check the CSVs at matched times.
 :::
 
 ## Hands-On Sequence
@@ -416,8 +421,8 @@ Keep this qualitative. The module is not a full numerical integration course.
 1. Run the default simulation
 2. Save evolution diagnostics
 3. Visualize diagnostics
-4. Repeat with a smaller `--delta-time`
-5. Change the seed
+4. Halve the time step and double the step count
+5. Compare energy deviations, then repeat with a new seed
 6. Save particle states
 7. Animate particle states
 8. Add one extra CSV diagnostic column
