@@ -21,6 +21,7 @@ not a deep language tour.
 
 - Recognize `Cargo.toml`, `Cargo.lock`, and `src/main.rs`
 - Run `cargo check`, `cargo build`, and `cargo run`
+- Choose a build profile for development or timing
 - Read a simple compiler diagnostic
 - Add and use a crate dependency
 - Move from "hello world" to a small CLI
@@ -111,6 +112,30 @@ cargo run
 ::: notes
 Make `cargo check` feel like a normal part of writing code, not something used
 only after a mistake.
+:::
+
+## Debug And Release Builds
+
+- `cargo build` defaults to `dev` with debug information and no optimization.
+- `cargo build --release` optimizes the executable for faster runs. Compilation can take longer.
+
+```{.bash}
+cd source-code/heat-diffusion/naive
+cargo build
+cargo build --release
+time ./target/debug/heat-diffusion --grid-size 100 --steps 500
+time ./target/release/heat-diffusion --grid-size 100 --steps 500
+```
+
+::: notes
+From the repository root in a Bash terminal, use the existing serial heat
+diffusion example. It repeatedly updates a grid of temperatures. Build both
+profiles before the session to cache dependencies and keep the live demo short.
+Point out Cargo's `dev` and `release` labels. Both executables should report
+500 steps. Compare the `real` times, which measure elapsed time for each
+executable. `cargo run --release` builds and runs with the release profile.
+For fresh build timings and repeated runtime measurements, run
+`source-code/heat-diffusion/benchmark_build_profiles.sh` from the repository root.
 :::
 
 ## Diagnostics Are Part Of The Workflow

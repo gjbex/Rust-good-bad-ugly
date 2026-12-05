@@ -16,6 +16,7 @@ several places when they combine multiple ideas.
 | Multiple binaries in one package | `source-code/hashmap-hashset/src/generate-data.rs`, `source-code/hashmap-hashset/src/count-nucleotides.rs`, `source-code/hashmap-hashset/src/read-errors.rs` |
 | Shared package code in `lib.rs` | `source-code/smart-pointers/src/lib.rs`, `source-code/hashmap-hashset/src/lib.rs`, `source-code/hdf5-snapshot/src/lib.rs`, `source-code/polars-data-analysis/src/lib.rs`, `source-code/fftw-ffi/src/lib.rs`, `source-code/cpp-interpolation-ffi/src/lib.rs` |
 | Compiling included C++ sources from `build.rs` | `source-code/cpp-interpolation-ffi/build.rs` |
+| Comparing debug and release builds of the same program | [Module 1 terminal demo](learning-modules/getting-started-with-rust-projects.md#terminal-demo-time-the-same-simulation), `source-code/heat-diffusion/benchmark_build_profiles.sh` |
 | Release builds and benchmarking context | `source-code/julia-set/benchmark.sh` |
 | Unit tests protecting a numerical refactoring | `source-code/heat-diffusion/naive/src/heat_diffusion.rs`, `source-code/heat-diffusion/ndarray-features/src/heat_diffusion.rs`, `source-code/heat-diffusion/configurable/src/heat_diffusion.rs` |
 | Tolerance-based numerical reconstruction test | `source-code/svd/src/main.rs` |

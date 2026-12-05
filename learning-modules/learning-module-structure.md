@@ -20,6 +20,7 @@ Topics:
 - Rust project layout.
 - `Cargo.toml`, `Cargo.lock`, and `src/main.rs`.
 - `cargo check`, `cargo build`, and `cargo run`.
+- Debug and release builds, with a timed heat-diffusion demonstration.
 - Adding dependencies with `cargo add`.
 - Basic command-line parsing with `clap`.
 - Reading compiler diagnostics.

@@ -62,6 +62,21 @@ The TOML files group grid, material, solver, and initial-condition parameters.
 The `--show` flag remains on the command line because it controls presentation
 rather than the scientific run.
 
+## Compare Debug And Release Builds
+
+With `cargo` and `hyperfine` on `PATH`, run this from the heat-diffusion directory:
+
+```bash
+./benchmark_build_profiles.sh
+```
+
+The script fetches the locked dependencies before timing compilation and uses a
+fresh temporary Cargo target directory for both profiles. It checks that the two
+executables report the same step count and print the same temperature grid.
+`hyperfine` runs each executable for one warm-up and five measurements using
+the serial implementation on a 100 × 100 grid for 500 steps. The build timings
+and the executable timings are reported separately.
+
 ## Test The Implementations
 
 The Cargo projects test initial conditions, fixed boundaries, a
