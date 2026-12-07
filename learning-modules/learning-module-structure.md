@@ -112,6 +112,7 @@ Topics:
 - Shared references.
 - Mutable references.
 - Borrowing slices instead of whole owned containers.
+- In-place normalization with a checked numerical precondition.
 
 Goal:
 

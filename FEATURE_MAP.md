@@ -155,7 +155,8 @@ several places when they combine multiple ideas.
 | `zip` | `source-code/iterators/src/main.rs` |
 | `unzip` | `source-code/iterators/src/main.rs` |
 | `enumerate` | `source-code/iterators/src/main.rs` |
-| `sum` | `source-code/borrowing-vectors/src/main.rs`, `source-code/iterators/src/main.rs` |
+| `sum` | `source-code/iterators/src/main.rs` |
+| `fold` with a running floating-point sum | `source-code/borrowing-vectors/src/main.rs` |
 | `collect` with explicit result type | `source-code/iterators/src/main.rs` |
 | Owned values versus borrowed values in iterator results | `source-code/iterators/src/main.rs` |
 | Counting values with `HashMap` | `source-code/hashmap-hashset/src/count-nucleotides.rs` |
@@ -214,6 +215,7 @@ several places when they combine multiple ideas.
 | Converting `Option` to `Result` with `ok_or_else` | `source-code/error-handling/src/matrix.rs` |
 | Propagating errors with `?` | `source-code/error-handling/src/matrix.rs`, `source-code/iterators/src/main.rs`, `source-code/polars-data-analysis/src/lib.rs`, `source-code/polars-data-analysis/src/main.rs`, `source-code/svd/src/main.rs`, `source-code/hdf5-snapshot/src/lib.rs`, `source-code/hdf5-snapshot/src/main.rs`, `source-code/fftw-ffi/src/main.rs`, `source-code/fftw-safe/src/main.rs`, `source-code/cpp-interpolation-ffi/src/main.rs` |
 | Handling errors at the call site | `source-code/error-handling/src/main.rs` |
+| Typed errors from in-place normalization | `source-code/borrowing-vectors/src/main.rs` |
 | Returning boxed dynamic errors from `main` | `source-code/iterators/src/main.rs`, `source-code/polars-data-analysis/src/main.rs`, `source-code/heat-diffusion/configurable/src/main.rs`, `source-code/hdf5-snapshot/src/main.rs`, `source-code/fftw-ffi/src/main.rs`, `source-code/fftw-safe/src/main.rs`, `source-code/cpp-interpolation-ffi/src/main.rs`, `source-code/julia-set/julia-set-toml-config/src/main.rs` |
 | Validating numerical parameters with `Result` | `source-code/heat-diffusion/naive/src/heat_diffusion.rs`, `source-code/heat-diffusion/ndarray-features/src/heat_diffusion.rs`, `source-code/heat-diffusion/configurable/src/config.rs` |
 | Validating application arguments with `Result` | `source-code/fftw-ffi/src/main.rs`, `source-code/fftw-safe/src/main.rs` |
@@ -298,6 +300,7 @@ several places when they combine multiple ideas.
 |---|---|
 | Scalar numerical function sampled over an interval | `source-code/numerical-function/src/main.rs` |
 | Constant-velocity position update with typed units | `source-code/units/src/main.rs` |
+| Floating-point summation order and normalization tests with tolerances | `source-code/borrowing-vectors/src/main.rs` |
 | Numerical quadrature with multiple algorithms | `source-code/enum-match/`, `source-code/user-defined-trait/` |
 | Numerical reference tests | `source-code/enum-match/src/simpson.rs`, `source-code/enum-match/src/gauss.rs`, `source-code/user-defined-trait/src/simpson.rs`, `source-code/user-defined-trait/src/gauss.rs` |
 | Julia set as an end-to-end numerical example | `source-code/julia-set/` |

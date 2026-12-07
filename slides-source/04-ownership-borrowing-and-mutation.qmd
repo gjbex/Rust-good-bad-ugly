@@ -249,8 +249,8 @@ style.
 
 ```rust
 fn mean(data: &[f64]) -> f64 {
-    let sum: f64 = data.iter().sum();
-    sum / (data.len() as f64)
+    let sum = data.iter().fold(0.0, |sum, &value| sum + value);
+    sum / data.len() as f64
 }
 ```
 
@@ -265,11 +265,8 @@ Use this as a durable API rule: read a sequence with `&[T]`, not `&Vec<T>`.
 ## Mutable Slices
 
 ```rust
-fn normalize(data: &mut [f64]) {
-    let mean_value = mean(data);
-    for value in data.iter_mut() {
-        *value /= mean_value;
-    }
+for value in data.iter_mut() {
+    *value /= mean_value;
 }
 ```
 
@@ -278,8 +275,9 @@ fn normalize(data: &mut [f64]) {
 - `*value` writes through each reference
 
 ::: notes
-This combines shared borrowing for `mean(data)` and mutable iteration for
-normalization.
+The function reads through a shared borrow to compute the mean and checks its
+numerical preconditions before entering this loop. Focus on the change from
+read-only access to mutable iteration. Module 8 covers `Result`.
 :::
 
 ## Terminal: Normalize In Place
@@ -289,13 +287,14 @@ cd source-code/borrowing-vectors
 cargo run
 ```
 
-- Inspect the original data
-- Normalize through `&mut data`
-- Compare the mean before and after normalization
+- Follow the write through `&mut data`
+- Predict the computed means for `[1.0, -1.0]` and `[1e16, 1.0, -1e16]`
 
 ::: notes
 Open `source-code/borrowing-vectors/src/main.rs` and point at the function
-signatures.
+signatures. Both inputs produce `ZeroMean`. The second has a mathematical
+mean of one-third. Move `1.0` to the end to show what the summation order
+changes, then leave numerical tolerances for Module 9.
 :::
 
 ## Borrowing Rules
@@ -303,8 +302,9 @@ signatures.
 ```rust
 {
     let first_value = &data[0];
-    let this_mean = mean(&data);
+    let initial_mean = mean(&data);
     println!("First value: {first_value}");
+    println!("Mean: {initial_mean:.3}");
 }
 ```
 
@@ -321,7 +321,7 @@ This accepted case makes the rejected case easier to reason about.
 ```rust
 {
     let first_value = &data[0];
-    normalize(&mut data);
+    normalize(&mut data).expect("demo data should be valid");
     println!("First value before normalization: {first_value}");
 }
 ```
@@ -425,7 +425,7 @@ fn mean(data: &[f64]) -> f64
 ```
 
 ```rust
-fn normalize(data: &mut [f64])
+fn normalize(data: &mut [f64]) -> Result<(), NormalizeError>
 ```
 
 ```rust
@@ -433,7 +433,7 @@ fn return_vector() -> Vec<f64>
 ```
 
 - Read
-- Modify
+- Modify in place or report an error
 - Create and return
 
 ::: notes

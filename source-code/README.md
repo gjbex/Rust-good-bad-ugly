@@ -40,8 +40,8 @@ prevent or make explicit in safe code.
    and borrowing its contents through a slice.
 1. `mutable-borrowing`: illustrates how to borrow a mutable reference to a
    variable, and the rules that govern mutable borrowing.
-1. `borrowing-vectors`: illustrates how to borrow a reference to a vector, and
-   the rules that govern borrowing.
+1. `borrowing-vectors`: demonstrates borrowing vector data as slices and
+   checking the computed mean before an in-place normalization.
 1. `structs-and-methods`: illustrates how to define a struct, implement methods
    on it, and use it in a simple application.
 1. `error-handling`: illustrates how to handle errors using the `Option` and

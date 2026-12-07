@@ -240,18 +240,17 @@ sequence, prefer `&[T]` over `&Vec<T>`.
 ## Mutable Slices
 
 When a function needs to modify a sequence in place, it can take a mutable
-slice:
+slice. In `source-code/borrowing-vectors`, `normalize` divides each element by
+the computed mean. The function checks the mean and the quotients before it
+writes through the slice:
 
 ```rust
-fn normalize(data: &mut [f64]) {
-    let mean_value = mean(data);
-    for value in data.iter_mut() {
-        *value /= mean_value;
-    }
+for value in data.iter_mut() {
+    *value /= mean_value;
 }
 ```
 
-This appears in `source-code/borrowing-vectors`:
+Run the example:
 
 ```bash
 cd source-code/borrowing-vectors
@@ -262,18 +261,29 @@ The caller must have a mutable vector binding and must pass a mutable borrow:
 
 ```rust
 let mut data = vec![3.1, 2.4, 5.6, 1.2, 4.8];
-normalize(&mut data);
+normalize(&mut data).expect("demo data should be valid");
 ```
 
-The `iter_mut` method produces mutable references to the elements. The loop
-writes through those references:
+The `iter_mut` method produces mutable references to the elements. `*value`
+writes through each reference. The caller still owns the vector.
 
-```rust
-*value /= mean_value;
-```
+### Numerical Preconditions
 
-Again, mutation is visible in the function signature, the call site, and the
-body of the loop.
+The mutable slice tells Rust which data the function can write. The function
+also needs a nonempty slice, a finite and nonzero computed mean, and finite
+quotients. To check for quotient overflow, it divides the largest input
+magnitude by the mean. Every element uses the same divisor, so this one check
+covers the whole slice. The check adds a read pass but needs no extra buffer.
+If any check fails, the function returns an error before changing the data.
+[Module 8](error-handling.md) explains how to work with `Result`.
+
+Both `[1.0, -1.0]` and `[1.0e16, 1.0, -1.0e16]` report `ZeroMean`. The first
+mean is mathematically zero. The second is mathematically one-third, but the
+left-to-right sum rounds `1.0e16 + 1.0` to `1.0e16` before the large terms cancel.
+The error describes the computed mean. To diagnose why it is zero, inspect
+the data and the summation order.
+A finite nonzero mean can also be inaccurate when large terms nearly cancel.
+Use a known result to test accuracy as well as checking for invalid values.
 
 ## Borrowing Rules
 
@@ -285,8 +295,9 @@ This is accepted:
 ```rust
 {
     let first_value = &data[0];
-    let this_mean = mean(&data);
-    println!("First value: {first_value}, no problem using data");
+    let initial_mean = mean(&data);
+    println!("First value: {first_value}");
+    println!("Mean: {initial_mean:.3}");
 }
 ```
 
@@ -298,7 +309,7 @@ This pattern is rejected:
 ```rust
 {
     let first_value = &data[0];
-    normalize(&mut data);
+    normalize(&mut data).expect("demo data should be valid");
     println!("First value before normalization: {first_value}");
 }
 ```
@@ -363,23 +374,20 @@ For example, a mean function should usually read data without taking ownership:
 
 ```rust
 fn mean(data: &[f64]) -> f64 {
-    let sum: f64 = data.iter().sum();
-    sum / (data.len() as f64)
+    let sum = data.iter().fold(0.0, |sum, &value| sum + value);
+    sum / data.len() as f64
 }
 ```
 
-A normalization function can modify data in place:
+Here `fold` adds the elements to a running sum in input order. The
+normalization signature describes both the mutation and the possible failure:
 
 ```rust
-fn normalize(data: &mut [f64]) {
-    let mean_value = mean(data);
-    for value in data.iter_mut() {
-        *value /= mean_value;
-    }
-}
+fn normalize(data: &mut [f64]) -> Result<(), NormalizeError>
 ```
 
-These signatures communicate intent and let the compiler enforce it.
+`Ok(())` means the values were updated in place. `Err(...)` gives the caller
+the reason the function could not proceed.
 
 ## Suggested Hands-On Work
 
@@ -404,7 +412,16 @@ Use this sequence as a practical lab.
 
 7. Change `mean_borrow` to use a slice signature, then update the call site.
 
-8. Run `source-code/borrowing-vectors` and inspect the normalization output.
+8. Before running `source-code/borrowing-vectors`, predict the computed means
+   for `[1.0, -1.0]` and `[1.0e16, 1.0, -1.0e16]`. Compare your predictions
+   with `cargo run`, then move `1.0` to the end of the second vector and
+   predict the new mean. Explain why the two orders give different results.
+
+   Run `cargo test` in the same project to see the reference check for both
+   orders. The tests also check that rejected inputs stay unchanged and that
+   the mean of well-scaled normalized values is close to one.
+   [Module 9](project-organization-libraries-and-tests.md#numerical-tests-with-tolerances)
+   discusses how to choose numerical tolerances.
 
 9. Uncomment the borrow-checker example in `borrowing-vectors`, run
    `cargo check`, and identify which borrow is still active. Restore the
